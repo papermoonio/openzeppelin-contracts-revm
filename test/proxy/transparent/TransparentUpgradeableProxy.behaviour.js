@@ -1,4 +1,5 @@
-const { ethers } = require('hardhat');
+const hre = require('hardhat');
+const { ethers } = hre;
 const { expect } = require('chai');
 
 const { impersonate } = require('../../helpers/account');
@@ -38,6 +39,10 @@ module.exports = function shouldBehaveLikeTransparentUpgradeableProxy() {
   });
 
   beforeEach(async function () {
+    // Skip on REVM: createProxyWithImpersonatedProxyAdmin uses impersonateAccount which is not supported
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     Object.assign(this, await this.createProxyWithImpersonatedProxyAdmin(this.implementationV0, '0x'));
   });
 

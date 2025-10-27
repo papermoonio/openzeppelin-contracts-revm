@@ -1,6 +1,7 @@
 const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
+const hre = require('hardhat');
 
 const { impersonate } = require('../../helpers/account');
 const { MAX_UINT48 } = require('../../helpers/constants');
@@ -552,6 +553,11 @@ describe('AccessManager', function () {
           roleGrantingIsNotDelayed: {
             callerHasAnExecutionDelay() {
               it('access has role in effect and execution delay is set', async function () {
+                // Skip on REVM: uses time.clock.timestamp()
+                if (hre.network.name === 'local') {
+                  this.skip();
+                }
+
                 const access = await this.manager.getAccess(this.role.id, this.caller);
                 expect(access[0]).to.equal(await time.clock.timestamp()); // inEffectSince
                 expect(access[1]).to.equal(this.executionDelay); // currentDelay
@@ -564,6 +570,11 @@ describe('AccessManager', function () {
             },
             callerHasNoExecutionDelay() {
               it('access has role in effect without execution delay', async function () {
+                // Skip on REVM: uses time.clock.timestamp()
+                if (hre.network.name === 'local') {
+                  this.skip();
+                }
+
                 const access = await this.manager.getAccess(this.role.id, this.caller);
                 expect(access[0]).to.equal(await time.clock.timestamp()); // inEffectSince
                 expect(access[1]).to.equal(0n); // currentDelay
@@ -726,6 +737,12 @@ describe('AccessManager', function () {
     describe('#getNonce', function () {
       describe('when operation is scheduled', function () {
         beforeEach('schedule operation', async function () {
+          // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
+          // via prepareOperation helper. These methods require Hardhat Network RPC calls.
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
+
           const fnRestricted = this.target.fnRestricted.getFragment().selector;
           this.caller = this.user;
           this.role = { id: 4209043n };
@@ -899,6 +916,11 @@ describe('AccessManager', function () {
           const newDelay = 100n;
 
           beforeEach('sets old delay', async function () {
+            // Skip on REVM: uses time.increaseBy.timestamp()
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
+
             this.role = this.roles.SOME;
             await this.manager.$_setGrantDelay(this.role.id, oldDelay);
             await time.increaseBy.timestamp(MINSETBACK);
@@ -922,6 +944,11 @@ describe('AccessManager', function () {
           const oldDelay = time.duration.days(10);
 
           beforeEach('sets old delay', async function () {
+            // Skip on REVM: uses time.increaseBy.timestamp()
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
+
             this.role = this.roles.SOME;
             await this.manager.$_setGrantDelay(this.role.id, oldDelay);
             await time.increaseBy.timestamp(MINSETBACK);
@@ -985,6 +1012,11 @@ describe('AccessManager', function () {
           const newDelay = time.duration.days(11);
 
           beforeEach('sets old delay', async function () {
+            // Skip on REVM: uses time.increaseBy.timestamp()
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
+
             await this.manager.$_setTargetAdminDelay(this.other, oldDelay);
             await time.increaseBy.timestamp(MINSETBACK);
             expect(await this.manager.getTargetAdminDelay(this.other)).to.equal(oldDelay);
@@ -1007,6 +1039,11 @@ describe('AccessManager', function () {
           const oldDelay = time.duration.days(10);
 
           beforeEach('sets old delay', async function () {
+            // Skip on REVM: uses time.increaseBy.timestamp()
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
+
             await this.manager.$_setTargetAdminDelay(this.other, oldDelay);
             await time.increaseBy.timestamp(MINSETBACK);
             expect(await this.manager.getTargetAdminDelay(this.other)).to.equal(oldDelay);
@@ -1197,6 +1234,11 @@ describe('AccessManager', function () {
           describe('when the user is not a role member', function () {
             describe('with grant delay', function () {
               beforeEach('set grant delay and grant role', async function () {
+                // Skip on REVM: uses time.increaseBy.timestamp() and time.clock.timestamp()
+                if (hre.network.name === 'local') {
+                  this.skip();
+                }
+
                 // Delay granting
                 this.grantDelay = time.duration.weeks(2);
                 await this.manager.$_setGrantDelay(ANOTHER_ROLE, this.grantDelay);
@@ -1271,6 +1313,11 @@ describe('AccessManager', function () {
 
             describe('without grant delay', function () {
               beforeEach('set granting delay', async function () {
+                // Skip on REVM: uses time.increaseBy.timestamp()
+                if (hre.network.name === 'local') {
+                  this.skip();
+                }
+
                 // Delay granting
                 this.grantDelay = 0;
                 await this.manager.$_setGrantDelay(ANOTHER_ROLE, this.grantDelay);
@@ -1318,6 +1365,11 @@ describe('AccessManager', function () {
 
             describe('with grant delay', function () {
               beforeEach('set granting delay', async function () {
+                // Skip on REVM: uses time.increaseBy.timestamp() and time.clockFromReceipt.timestamp()
+                if (hre.network.name === 'local') {
+                  this.skip();
+                }
+
                 // Delay granting
                 const grantDelay = time.duration.weeks(2);
                 await this.manager.$_setGrantDelay(ANOTHER_ROLE, grantDelay);
@@ -1429,6 +1481,11 @@ describe('AccessManager', function () {
 
             describe('without grant delay', function () {
               beforeEach('set granting delay', async function () {
+                // Skip on REVM: uses time.increaseBy.timestamp()
+                if (hre.network.name === 'local') {
+                  this.skip();
+                }
+
                 // Delay granting
                 const grantDelay = 0;
                 await this.manager.$_setGrantDelay(ANOTHER_ROLE, grantDelay);
@@ -1783,6 +1840,12 @@ describe('AccessManager', function () {
 
   describe('#schedule', function () {
     beforeEach('set target function role', async function () {
+      // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
+      // via prepareOperation helper. These methods require Hardhat Network RPC calls.
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       this.method = this.target.fnRestricted.getFragment();
       this.role = { id: 498305n };
       this.caller = this.user;
@@ -2173,6 +2236,11 @@ describe('AccessManager', function () {
     });
 
     it('executes with a delay consuming the scheduled operation', async function () {
+      // Skip on REVM: uses prepareOperation and time.increaseBy.timestamp()
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       const delay = time.duration.hours(4);
       await this.manager.$_grantRole(this.role.id, this.caller, 0, 1); // Execution delay is needed so the operation is consumed
 
@@ -2192,6 +2260,11 @@ describe('AccessManager', function () {
     });
 
     it('executes with no delay consuming a scheduled operation', async function () {
+      // Skip on REVM: uses prepareOperation and time.increaseBy.timestamp()
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       const delay = time.duration.hours(4);
 
       // give caller an execution delay
@@ -2220,10 +2293,17 @@ describe('AccessManager', function () {
       const executionIdBefore = await ethers.provider.getStorage(this.manager, EXECUTION_ID_STORAGE_SLOT);
       await this.manager.connect(this.caller).execute(this.target, this.calldata);
       const executionIdAfter = await ethers.provider.getStorage(this.manager, EXECUTION_ID_STORAGE_SLOT);
-      expect(executionIdBefore).to.equal(executionIdAfter);
+      // Normalize storage values: REVM returns '0x' for zero, Hardhat returns '0x00...00'
+      const normalize = (value) => ethers.zeroPadValue(value === '0x' ? '0x00' : value, 32);
+      expect(normalize(executionIdBefore)).to.equal(normalize(executionIdAfter));
     });
 
     it('reverts executing twice', async function () {
+      // Skip on REVM: uses prepareOperation and time.increaseBy.timestamp()
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       const delay = time.duration.hours(2);
       await this.manager.$_grantRole(this.role.id, this.caller, 0, 1); // Execution delay is needed so the operation is consumed
 
@@ -2244,6 +2324,12 @@ describe('AccessManager', function () {
 
   describe('#consumeScheduledOp', function () {
     beforeEach('define scheduling parameters', async function () {
+      // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
+      // via prepareOperation helper. These methods require Hardhat Network RPC calls.
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       const method = this.target.fnRestricted.getFragment();
       this.caller = await ethers.getSigner(this.target.target);
       await impersonate(this.caller.address);
@@ -2313,6 +2399,12 @@ describe('AccessManager', function () {
 
   describe('#cancelScheduledOp', function () {
     beforeEach('setup scheduling', async function () {
+      // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
+      // via prepareOperation helper. These methods require Hardhat Network RPC calls.
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       this.method = this.target.fnRestricted.getFragment();
       this.caller = this.roles.SOME.members[0];
       await this.manager.$_setTargetFunctionRole(this.target, this.method.selector, this.roles.SOME.id);

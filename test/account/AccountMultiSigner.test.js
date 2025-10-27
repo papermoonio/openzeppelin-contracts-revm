@@ -1,4 +1,5 @@
-const { ethers, predeploy } = require('hardhat');
+const hre = require('hardhat');
+const { ethers, predeploy } = hre;
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -69,6 +70,10 @@ async function fixture() {
 
 describe('AccountMultiSigner', function () {
   beforeEach(async function () {
+    // Skip on REVM: requires deployed ERC-4337 contracts (EntryPoint, SenderCreator)
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     Object.assign(this, await loadFixture(fixture));
   });
 

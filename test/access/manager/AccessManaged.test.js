@@ -1,6 +1,7 @@
 const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
+const hre = require('hardhat');
 
 const { impersonate } = require('../../helpers/account');
 const time = require('../../helpers/time');
@@ -30,6 +31,13 @@ async function fixture() {
 
 describe('AccessManaged', function () {
   beforeEach(async function () {
+    // Skip on REVM: This test suite uses account impersonation and time manipulation
+    // (impersonateAccount(), time.latest())
+    // These methods require Hardhat Network and don't work on external networks
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
+
     Object.assign(this, await loadFixture(fixture));
   });
 

@@ -1,5 +1,6 @@
 const { ethers } = require('hardhat');
 const { expect } = require('chai');
+const hre = require('hardhat');
 
 const time = require('../helpers/time');
 
@@ -265,6 +266,13 @@ function shouldBehaveLikeAccessControlDefaultAdminRules() {
   shouldSupportInterfaces(['AccessControlDefaultAdminRules']);
 
   beforeEach(async function () {
+    // Skip on REVM: Most tests in this behavior require time manipulation
+    // (time.latest(), time.increase(), time.setNextBlockTimestamp())
+    // These methods are not supported on external networks like REVM
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
+
     [this.newDefaultAdmin, this.other] = this.accounts;
   });
 

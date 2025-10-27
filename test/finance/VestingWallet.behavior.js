@@ -1,6 +1,7 @@
 const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const time = require('../helpers/time');
+const hre = require('hardhat');
 
 async function envSetup(mock, beneficiary, token) {
   return {
@@ -38,6 +39,10 @@ async function envSetup(mock, beneficiary, token) {
 
 function shouldBehaveLikeVesting() {
   it('check vesting schedule', async function () {
+    // Skip on REVM: time.increaseTo not supported
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     for (const timestamp of this.schedule) {
       await time.increaseTo.timestamp(timestamp);
       const vesting = this.vestingFn(timestamp);
@@ -48,6 +53,10 @@ function shouldBehaveLikeVesting() {
   });
 
   it('execute vesting schedule', async function () {
+    // Skip on REVM: time.increaseTo not supported
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     let released = 0n;
     {
       const tx = await this.mock.release(...this.args);
@@ -71,6 +80,10 @@ function shouldBehaveLikeVesting() {
   });
 
   it('should revert on transaction failure', async function () {
+    // Skip on REVM: time.increaseTo not supported
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     const { args, error } = await this.setupFailure();
 
     for (const timestamp of this.schedule) {

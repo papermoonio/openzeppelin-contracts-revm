@@ -1,4 +1,5 @@
-const { ethers } = require('hardhat');
+const hre = require('hardhat');
+const { ethers } = hre;
 const { expect } = require('chai');
 const { mine } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -37,6 +38,10 @@ function shouldBehaveLikeVotes(tokens, { mode = 'blocknumber', fungible = true }
       });
 
       it('delegation with tokens', async function () {
+        // Skip on REVM: mine() is Hardhat-only RPC method
+        if (hre.network.name === 'local') {
+          this.skip();
+        }
         await this.votes.$_mint(this.alice, token);
         const weight = getWeight(token);
 
@@ -59,6 +64,10 @@ function shouldBehaveLikeVotes(tokens, { mode = 'blocknumber', fungible = true }
       });
 
       it('delegation update', async function () {
+        // Skip on REVM: mine() is Hardhat-only RPC method
+        if (hre.network.name === 'local') {
+          this.skip();
+        }
         await this.votes.connect(this.alice).delegate(this.alice);
         await this.votes.$_mint(this.alice, token);
         const weight = getWeight(token);
@@ -93,6 +102,10 @@ function shouldBehaveLikeVotes(tokens, { mode = 'blocknumber', fungible = true }
         const nonce = 0n;
 
         it('accept signed delegation', async function () {
+          // Skip on REVM: mine() is Hardhat-only RPC method
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           await this.votes.$_mint(this.delegator, token);
           const weight = getWeight(token);
 
@@ -191,6 +204,10 @@ function shouldBehaveLikeVotes(tokens, { mode = 'blocknumber', fungible = true }
         });
 
         it('rejects expired permit', async function () {
+          // Skip on REVM: time.clock.timestamp uses time.latest() which is Hardhat-only
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           const expiry = (await time.clock.timestamp()) - 1n;
           const { r, s, v } = await this.delegator
             .signTypedData(
@@ -229,6 +246,10 @@ function shouldBehaveLikeVotes(tokens, { mode = 'blocknumber', fungible = true }
       });
 
       it('returns the correct checkpointed total supply', async function () {
+        // Skip on REVM: mine() is Hardhat-only RPC method
+        if (hre.network.name === 'local') {
+          this.skip();
+        }
         const weight = tokens.map(token => getWeight(token));
 
         // t0 = mint #0
@@ -298,6 +319,10 @@ function shouldBehaveLikeVotes(tokens, { mode = 'blocknumber', fungible = true }
         });
 
         it('returns the latest block if >= last checkpoint block', async function () {
+          // Skip on REVM: mine() is Hardhat-only RPC method
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           const delegate = await this.votes.connect(this.alice).delegate(this.bob);
           const timepoint = await time.clockFromReceipt[mode](delegate);
           await mine(2);
@@ -308,6 +333,10 @@ function shouldBehaveLikeVotes(tokens, { mode = 'blocknumber', fungible = true }
         });
 
         it('returns zero if < first checkpoint block', async function () {
+          // Skip on REVM: mine() is Hardhat-only RPC method
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           await mine();
           const delegate = await this.votes.connect(this.alice).delegate(this.bob);
           const timepoint = await time.clockFromReceipt[mode](delegate);

@@ -105,6 +105,24 @@ module.exports = {
       initialBaseFeePerGas: argv.coverage ? 0 : undefined,
       enableRip7212: true,
     },
+
+    local: {
+      url: 'http://localhost:8545',
+      accounts: [
+        // Funded accounts (REVM built-in)
+        '0x5fb92d6e98884f76de468fa3f6278f8807c48bebc13595d45af5bdc4da702133',
+        '0x8075991ce870b93a8870eca0c0f91913d12f47948ca0fd25b49c6fa7cdbeee8b',
+        // Additional accounts (need funding via transfer)
+        '0x92db14e403b83dfe3df233f83dfa3a0d7096f21ca9b0d6d6b8d88b2b4ec1564e',
+        '0x4bbbf85ce3377467afe5d46f804f221813b2bb87f24d81f60f1fcdbf7cbf4356',
+        '0xdbda1821b80551c9d65939329250298aa3472ba22feea921c0cf5d620ea67b97',
+        '0x2a871d0798f97d79848a013d4936a73bf4cc922c825d33c1cf7073dff6d409c6',
+        '0xf214f2b2cd398c806f84e317254e0f0b801d0643303237d97a22a48e01628897',
+        '0x701b615bbdfb9de65240bc28bd21bbc0d996645a3dd57e7b12bc2bdf6f192c82',
+        '0xa267530f49f8280200edf313ee7af6b827f2a8bce2897751d06a843f644967b1',
+        '0x47c99abed3324a2707c28affff1267e45918ec8c3f20b8aa892e8b065d2942dd'
+      ],
+    }
   },
   exposed: {
     imports: true,
@@ -117,6 +135,9 @@ module.exports = {
     includeBytecodeInJSON: true,
     currency: 'USD',
     coinmarketcap: argv.coinmarketcap,
+  },
+  mocha: {
+    timeout: 300000, // 300 seconds (5 minutes, increased for REVM network performance)
   },
   paths: {
     sources: argv.src,

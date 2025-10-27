@@ -1,4 +1,5 @@
-const { ethers } = require('hardhat');
+const hre = require('hardhat');
+const { ethers } = hre;
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -47,6 +48,10 @@ describe('ERC7786Recipient', function () {
   });
 
   it('multiple use of the same receiveId', async function () {
+    // Skip on REVM: impersonate() requires Hardhat Network
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     const gatewayAsEOA = await impersonate(this.gateway.target);
     const receiveId = ethers.toBeHex(1n, 32n);
 

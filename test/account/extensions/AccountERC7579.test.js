@@ -1,4 +1,5 @@
-const { ethers, predeploy } = require('hardhat');
+const hre = require('hardhat');
+const { ethers, predeploy } = hre;
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
 const { getDomain } = require('../../helpers/eip712');
@@ -36,6 +37,10 @@ async function fixture() {
 
 describe('AccountERC7579', function () {
   beforeEach(async function () {
+    // Skip on REVM: requires deployed ERC-4337 contracts (EntryPoint, SenderCreator)
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     Object.assign(this, await loadFixture(fixture));
 
     this.signer.signMessage = message =>

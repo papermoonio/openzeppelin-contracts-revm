@@ -1,5 +1,6 @@
 const { expect } = require('chai');
 const time = require('../../helpers/time');
+const hre = require('hardhat');
 
 function shouldBehaveLikeERC6372(mode = 'blocknumber') {
   describe(`ERC-6372 behavior in ${mode} mode`, function () {
@@ -8,6 +9,11 @@ function shouldBehaveLikeERC6372(mode = 'blocknumber') {
     });
 
     it('should have a correct clock value', async function () {
+      // Skip on REVM: time.clock.blocknumber() uses time.latestBlock()
+      // and time.clock.timestamp() uses time.latest() - both are Hardhat-only
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
       const currentClock = await this.mock.clock();
       const expectedClock = await time.clock[mode]();
       expect(currentClock).to.equal(expectedClock, `Clock mismatch in ${mode} mode`);

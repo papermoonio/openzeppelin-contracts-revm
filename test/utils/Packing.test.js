@@ -1,4 +1,5 @@
-const { ethers } = require('hardhat');
+const hre = require('hardhat');
+const { ethers } = hre;
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -12,6 +13,10 @@ async function fixture() {
 
 describe('Packing', function () {
   beforeEach(async function () {
+    // Skip on REVM: forceDeployCode uses setCode() which is Hardhat-only
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
     Object.assign(this, await loadFixture(fixture));
   });
 

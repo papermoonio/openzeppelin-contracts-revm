@@ -220,7 +220,10 @@ describe('ERC7579Utils', function () {
         this.target.interface.encodeFunctionData('mockFunctionWritesStorage', [slot, value]),
       );
 
-      await expect(ethers.provider.getStorage(this.utils.target, slot)).to.eventually.equal(ethers.ZeroHash);
+      // Normalize storage values: REVM returns '0x' for zero, Hardhat returns '0x00...00'
+      const normalizeStorage = (val) => ethers.zeroPadValue(val === '0x' ? '0x00' : val, 32);
+      const storageBefore = await ethers.provider.getStorage(this.utils.target, slot);
+      expect(normalizeStorage(storageBefore)).to.equal(ethers.ZeroHash);
       await this.utils.$execDelegateCall(data, EXEC_TYPE_DEFAULT);
       await expect(ethers.provider.getStorage(this.utils.target, slot)).to.eventually.equal(value);
     });

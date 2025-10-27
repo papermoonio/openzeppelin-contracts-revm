@@ -1,4 +1,5 @@
-const { ethers } = require('hardhat');
+const hre = require('hardhat');
+const { ethers } = hre;
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -95,6 +96,10 @@ describe('ERC20Permit', function () {
     });
 
     it('rejects expired permit', async function () {
+      // Skip on REVM: time.clock.timestamp uses time.latest() which is Hardhat-only
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
       const deadline = (await time.clock.timestamp()) - time.duration.weeks(1);
 
       const { v, r, s } = await this.buildData(this.token, deadline)

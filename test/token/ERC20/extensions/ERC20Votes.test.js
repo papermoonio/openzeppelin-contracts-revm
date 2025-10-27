@@ -1,4 +1,5 @@
-const { ethers } = require('hardhat');
+const hre = require('hardhat');
+const { ethers } = hre;
 const { expect } = require('chai');
 const { loadFixture, mine } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -52,6 +53,10 @@ describe('ERC20Votes', function () {
       });
 
       it('recent checkpoints', async function () {
+        // Skip on REVM: time.clock uses time.latest()/time.latestBlock() which are Hardhat-only
+        if (hre.network.name === 'local') {
+          this.skip();
+        }
         await this.token.connect(this.holder).delegate(this.holder);
         for (let i = 0; i < 6; i++) {
           await this.token.$_mint(this.holder, 1n);
@@ -67,6 +72,10 @@ describe('ERC20Votes', function () {
       describe('set delegation', function () {
         describe('call', function () {
           it('delegation with balance', async function () {
+            // Skip on REVM: mine() is Hardhat-only RPC method
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
             await this.token.$_mint(this.holder, supply);
             expect(await this.token.delegates(this.holder)).to.equal(ethers.ZeroAddress);
 
@@ -106,6 +115,10 @@ describe('ERC20Votes', function () {
           });
 
           it('accept signed delegation', async function () {
+            // Skip on REVM: mine() is Hardhat-only RPC method
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
             const { r, s, v } = await this.holder
               .signTypedData(
                 this.domain,
@@ -210,6 +223,10 @@ describe('ERC20Votes', function () {
           });
 
           it('rejects expired permit', async function () {
+            // Skip on REVM: time.clock.timestamp() uses time.latest() which is Hardhat-only
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
             const expiry = (await time.clock.timestamp()) - time.duration.weeks(1);
 
             const { r, s, v } = await this.holder
@@ -342,6 +359,10 @@ describe('ERC20Votes', function () {
         });
 
         afterEach(async function () {
+          // Skip on REVM: time.clock[mode]() and mine() are Hardhat-only
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           expect(await this.token.getVotes(this.holder)).to.equal(this.holderVotes);
           expect(await this.token.getVotes(this.recipient)).to.equal(this.recipientVotes);
 
@@ -398,6 +419,10 @@ describe('ERC20Votes', function () {
           });
 
           it('does not add more than one checkpoint in a block', async function () {
+            // Skip on REVM: batchInBlock uses evm_setAutomine which is not supported
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
             await this.token.connect(this.holder).transfer(this.recipient, 100n);
             expect(await this.token.numCheckpoints(this.other1)).to.equal(0n);
 
@@ -434,6 +459,10 @@ describe('ERC20Votes', function () {
           });
 
           it('returns the latest block if >= last checkpoint block', async function () {
+            // Skip on REVM: mine() is Hardhat-only RPC method
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
             const tx = await this.token.connect(this.holder).delegate(this.other1);
             const timepoint = await time.clockFromReceipt[mode](tx);
             await mine(2);
@@ -443,6 +472,10 @@ describe('ERC20Votes', function () {
           });
 
           it('returns zero if < first checkpoint block', async function () {
+            // Skip on REVM: mine() is Hardhat-only RPC method
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
             await mine();
             const tx = await this.token.connect(this.holder).delegate(this.other1);
             const timepoint = await time.clockFromReceipt[mode](tx);
@@ -453,6 +486,10 @@ describe('ERC20Votes', function () {
           });
 
           it('generally returns the voting balance at the appropriate checkpoint', async function () {
+            // Skip on REVM: mine() is Hardhat-only RPC method
+            if (hre.network.name === 'local') {
+              this.skip();
+            }
             const t1 = await this.token.connect(this.holder).delegate(this.other1);
             await mine(2);
             const t2 = await this.token.connect(this.holder).transfer(this.other2, 10);
@@ -497,6 +534,10 @@ describe('ERC20Votes', function () {
         });
 
         it('returns the latest block if >= last checkpoint block', async function () {
+          // Skip on REVM: mine() is Hardhat-only RPC method
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           const tx = await this.token.$_mint(this.holder, supply);
           const timepoint = await time.clockFromReceipt[mode](tx);
           await mine(2);
@@ -506,6 +547,10 @@ describe('ERC20Votes', function () {
         });
 
         it('returns zero if < first checkpoint block', async function () {
+          // Skip on REVM: mine() is Hardhat-only RPC method
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           await mine();
           const tx = await this.token.$_mint(this.holder, supply);
           const timepoint = await time.clockFromReceipt[mode](tx);
@@ -516,6 +561,10 @@ describe('ERC20Votes', function () {
         });
 
         it('generally returns the voting balance at the appropriate checkpoint', async function () {
+          // Skip on REVM: mine() is Hardhat-only RPC method
+          if (hre.network.name === 'local') {
+            this.skip();
+          }
           const t1 = await this.token.$_mint(this.holder, supply);
           await mine(2);
           const t2 = await this.token.$_burn(this.holder, 10n);

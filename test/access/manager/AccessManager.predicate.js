@@ -1,4 +1,5 @@
 const { ethers } = require('hardhat');
+const hre = require('hardhat');
 const { expect } = require('chai');
 const { setStorageAt } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -142,6 +143,11 @@ function testAsClosable({ closed, open }) {
  */
 function testAsDelay(type, { before, after }) {
   beforeEach('define timestamp when delay takes effect', async function () {
+    // Skip on REVM: time.clock.timestamp() and time.increaseTo.timestamp() require Hardhat Network
+    if (hre.network.name === 'local') {
+      this.skip();
+    }
+
     const timestamp = await time.clock.timestamp();
     this.delayEffect = timestamp + this.delay;
   });
@@ -171,6 +177,11 @@ function testAsDelay(type, { before, after }) {
 function testAsSchedulableOperation({ scheduled: { before, after, expired }, notScheduled }) {
   describe('when operation is scheduled', function () {
     beforeEach('schedule operation', async function () {
+      // Skip on REVM: impersonate() and prepareOperation() require Hardhat Network
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       if (this.caller.target) {
         await impersonate(this.caller.target);
         this.caller = await ethers.getSigner(this.caller.target);
@@ -234,6 +245,11 @@ function testAsSchedulableOperation({ scheduled: { before, after, expired }, not
 function testAsRestrictedOperation({ callerIsTheManager: { executing, notExecuting }, callerIsNotTheManager }) {
   describe('when the call comes from the manager (msg.sender == manager)', function () {
     beforeEach('define caller as manager', async function () {
+      // Skip on REVM: impersonate() requires Hardhat Network
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
+
       this.caller = this.manager;
       if (this.caller.target) {
         await impersonate(this.caller.target);

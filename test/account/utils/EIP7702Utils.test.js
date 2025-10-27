@@ -1,4 +1,5 @@
-const { ethers, config } = require('hardhat');
+const hre = require('hardhat');
+const { ethers, config } = hre;
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -31,6 +32,10 @@ describe('EIP7702Utils', function () {
     });
 
     it('EOA with delegation', async function () {
+      // Skip on REVM: EIP-7702 authorization list not supported
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
       // set delegation
       await this.eoa.authorize({ address: this.mock }).then(relayAuthorization);
 
@@ -38,6 +43,10 @@ describe('EIP7702Utils', function () {
     });
 
     it('EOA with revoked delegation', async function () {
+      // Skip on REVM: EIP-7702 authorization list not supported
+      if (hre.network.name === 'local') {
+        this.skip();
+      }
       // set delegation
       await this.eoa.authorize({ address: this.mock }).then(relayAuthorization);
       // reset delegation
