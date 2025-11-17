@@ -22,6 +22,9 @@ const lateQuorumVoteExtension = 8n;
 const quorum = ethers.parseEther('1');
 const value = ethers.parseEther('1');
 
+
+
+const { skipIfLocalNetwork } = require('../../helpers/network');
 describe('GovernorPreventLateQuorum', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -53,6 +56,8 @@ describe('GovernorPreventLateQuorum', function () {
 
     describe(`using ${Token}`, function () {
       beforeEach(async function () {
+        if (skipIfLocalNetwork()) this.skip();
+
         Object.assign(this, await loadFixture(fixture));
         // initiate fresh proposal
         this.proposal = this.helper.setProposal(

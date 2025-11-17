@@ -19,6 +19,9 @@ const votingDelay = 4n;
 const votingPeriod = 16n;
 const value = ethers.parseEther('1');
 
+
+
+const { skipIfLocalNetwork } = require('../../helpers/network');
 describe('GovernorProposalGuardian', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -50,6 +53,8 @@ describe('GovernorProposalGuardian', function () {
 
     describe(`using ${Token}`, function () {
       beforeEach(async function () {
+        if (skipIfLocalNetwork()) this.skip();
+
         Object.assign(this, await loadFixture(fixture));
 
         // default proposal

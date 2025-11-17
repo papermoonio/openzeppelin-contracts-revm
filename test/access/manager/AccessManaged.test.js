@@ -1,10 +1,10 @@
 const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
-const hre = require('hardhat');
 
 const { impersonate } = require('../../helpers/account');
 const time = require('../../helpers/time');
+const { skipIfLocalNetwork } = require('../../helpers/network');
 
 async function fixture() {
   const [admin, roleMember, other] = await ethers.getSigners();
@@ -34,7 +34,7 @@ describe('AccessManaged', function () {
     // Skip on REVM: This test suite uses account impersonation and time manipulation
     // (impersonateAccount(), time.latest())
     // These methods require Hardhat Network and don't work on external networks
-    if (hre.network.name === 'local') {
+    if (skipIfLocalNetwork()) {
       this.skip();
     }
 

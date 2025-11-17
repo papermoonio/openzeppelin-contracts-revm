@@ -65,7 +65,12 @@ describe('MerkleTree', function () {
     });
 
     it('pushing to a full tree reverts', async function () {
-      await Promise.all(Array.from({ length: 2 ** Number(DEPTH) }).map(() => this.mock.push(ethers.ZeroHash)));
+      // REVM compatibility: Use sequential execution instead of Promise.all
+      // Parallel execution causes all transactions to read the same nonce,
+      // leading to "Invalid Transaction" errors when REVM rejects duplicate nonces
+      for (let i = 0; i < 2 ** Number(DEPTH); i++) {
+        await this.mock.push(ethers.ZeroHash);
+      }
 
       await expect(this.mock.push(ethers.ZeroHash)).to.be.revertedWithPanic(PANIC_CODES.TOO_MUCH_MEMORY_ALLOCATED);
     });

@@ -1,5 +1,4 @@
-const hre = require('hardhat');
-const { ethers } = hre;
+const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -7,6 +6,7 @@ const { min } = require('../helpers/math');
 const time = require('../helpers/time');
 
 const { envSetup, shouldBehaveLikeVesting } = require('./VestingWallet.behavior');
+const { skipIfLocalNetwork } = require('../helpers/network');
 
 async function fixture() {
   const amount = ethers.parseEther('100');
@@ -33,7 +33,7 @@ async function fixture() {
 describe('VestingWalletCliff', function () {
   beforeEach(async function () {
     // Skip on REVM: fixture uses time.clock.timestamp()
-    if (hre.network.name === 'local') {
+    if (skipIfLocalNetwork()) {
       this.skip();
     }
     Object.assign(this, await loadFixture(fixture));

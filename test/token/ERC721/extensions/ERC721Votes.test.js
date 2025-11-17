@@ -3,6 +3,7 @@ const { expect } = require('chai');
 const { loadFixture, mine } = require('@nomicfoundation/hardhat-network-helpers');
 
 const time = require('../../../helpers/time');
+const { skipIfLocalNetwork } = require('../../../helpers/network');
 
 const { shouldBehaveLikeVotes } = require('../../../governance/utils/Votes.behavior');
 
@@ -129,6 +130,8 @@ describe('ERC721Votes', function () {
         });
 
         it('returns the same total supply on transfers', async function () {
+          if (skipIfLocalNetwork()) this.skip(); // mine() not available on REVM
+
           await this.votes.connect(this.holder).delegate(this.holder);
 
           const tx = await this.votes.connect(this.holder).transferFrom(this.holder, this.recipient, tokens[0]);
@@ -144,6 +147,8 @@ describe('ERC721Votes', function () {
         });
 
         it('generally returns the voting balance at the appropriate checkpoint', async function () {
+          if (skipIfLocalNetwork()) this.skip(); // mine() not available on REVM
+
           await this.votes.$_mint(this.holder, tokens[1]);
           await this.votes.$_mint(this.holder, tokens[2]);
           await this.votes.$_mint(this.holder, tokens[3]);
@@ -179,6 +184,7 @@ describe('ERC721Votes', function () {
         });
 
         afterEach(async function () {
+          if (skipIfLocalNetwork()) this.skip();
           expect(await this.votes.getVotes(this.holder)).to.equal(this.holderVotes);
           expect(await this.votes.getVotes(this.recipient)).to.equal(this.recipientVotes);
 

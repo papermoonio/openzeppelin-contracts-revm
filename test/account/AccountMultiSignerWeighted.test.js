@@ -1,4 +1,3 @@
-const hre = require('hardhat');
 const { ethers, predeploy } = hre;
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
@@ -12,6 +11,7 @@ const { MAX_UINT64 } = require('../helpers/constants');
 const { shouldBehaveLikeAccountCore, shouldBehaveLikeAccountHolder } = require('./Account.behavior');
 const { shouldBehaveLikeERC1271 } = require('../utils/cryptography/ERC1271.behavior');
 const { shouldBehaveLikeERC7821 } = require('./extensions/ERC7821.behavior');
+const { skipIfLocalNetwork } = require('../helpers/network');
 
 // Prepare signers in advance (RSA are long to initialize)
 const signerECDSA1 = ethers.Wallet.createRandom();
@@ -73,7 +73,7 @@ async function fixture() {
 describe('AccountMultiSignerWeighted', function () {
   beforeEach(async function () {
     // Skip on REVM: requires deployed ERC-4337 contracts (EntryPoint, SenderCreator)
-    if (hre.network.name === 'local') {
+    if (skipIfLocalNetwork()) {
       this.skip();
     }
     Object.assign(this, await loadFixture(fixture));

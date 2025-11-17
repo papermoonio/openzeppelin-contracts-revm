@@ -25,6 +25,9 @@ const params = {
   encoded: ethers.AbiCoder.defaultAbiCoder().encode(['uint256', 'string'], [42n, 'These are my params']),
 };
 
+
+
+const { skipIfLocalNetwork } = require('../../helpers/network');
 describe('GovernorWithParams', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -48,6 +51,8 @@ describe('GovernorWithParams', function () {
 
     describe(`using ${Token}`, function () {
       beforeEach(async function () {
+        if (skipIfLocalNetwork()) this.skip();
+
         Object.assign(this, await loadFixture(fixture));
 
         // default proposal

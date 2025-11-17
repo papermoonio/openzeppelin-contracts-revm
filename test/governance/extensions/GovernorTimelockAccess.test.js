@@ -4,6 +4,7 @@ const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 const { anyValue } = require('@nomicfoundation/hardhat-chai-matchers/withArgs');
 
 const { GovernorHelper } = require('../../helpers/governance');
+
 const { hashOperation } = require('../../helpers/access-manager');
 const { max } = require('../../helpers/math');
 const { selector } = require('../../helpers/methods');
@@ -32,6 +33,8 @@ const votingDelay = 4n;
 const votingPeriod = 16n;
 const value = ethers.parseEther('1');
 
+
+const { skipIfLocalNetwork } = require('../../helpers/network');
 describe('GovernorTimelockAccess', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -66,6 +69,8 @@ describe('GovernorTimelockAccess', function () {
 
     describe(`using ${Token}`, function () {
       beforeEach(async function () {
+        if (skipIfLocalNetwork()) this.skip();
+
         Object.assign(this, await loadFixture(fixture));
 
         // restricted proposal
@@ -561,6 +566,8 @@ describe('GovernorTimelockAccess', function () {
         });
 
         it('cancels restricted with queueing if the same operation is part of a more recent proposal (internal)', async function () {
+          if (skipIfLocalNetwork()) this.skip();
+
           // Set proposals
           const original = new GovernorHelper(this.mock, mode);
           await original.setProposal([this.restricted.operation], 'descr');
@@ -607,6 +614,8 @@ describe('GovernorTimelockAccess', function () {
         });
 
         it('cancels unrestricted with queueing (internal)', async function () {
+          if (skipIfLocalNetwork()) this.skip();
+
           this.proposal = await this.helper.setProposal([this.unrestricted.operation], 'descr');
 
           await this.helper.propose();

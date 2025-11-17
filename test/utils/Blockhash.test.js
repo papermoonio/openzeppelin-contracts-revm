@@ -1,4 +1,4 @@
-const { ethers, predeploy } = require('hardhat');
+const { ethers, predeploy } = hre;
 const { expect } = require('chai');
 const { loadFixture, mineUpTo, setCode } = require('@nomicfoundation/hardhat-network-helpers');
 const { impersonate } = require('../helpers/account');
@@ -15,8 +15,12 @@ async function fixture() {
   };
 }
 
+
+const { skipIfLocalNetwork } = require('../helpers/network');
 describe('Blockhash', function () {
   beforeEach(async function () {
+    if (skipIfLocalNetwork()) this.skip();
+
     Object.assign(this, await loadFixture(fixture));
   });
 

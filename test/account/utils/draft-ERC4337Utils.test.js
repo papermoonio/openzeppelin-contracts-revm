@@ -1,10 +1,11 @@
-const hre = require('hardhat');
 const { ethers, predeploy } = hre;
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
 const { packValidationData, UserOperation } = require('../../helpers/erc4337');
 const { MAX_UINT48 } = require('../../helpers/constants');
+const { skipIfLocalNetwork } = require('../../helpers/network');
+
 const ADDRESS_ONE = '0x0000000000000000000000000000000000000001';
 
 const fixture = async () => {
@@ -180,7 +181,7 @@ describe('ERC4337Utils', function () {
     for (const [version, instance] of Object.entries(predeploy.entrypoint)) {
       it(`returns the operation hash for entrypoint ${version}`, async function () {
         // Skip on REVM: predeploy.entrypoint is just an address string, not a contract with getUserOpHash method
-        if (hre.network.name === 'local') {
+        if (skipIfLocalNetwork()) {
           this.skip();
         }
         const userOp = new UserOperation({ sender: this.sender, nonce: 1 });
@@ -241,7 +242,7 @@ describe('ERC4337Utils', function () {
 
     it('returns gasPrice', async function () {
       // Skip on REVM: gas price calculation may differ due to network characteristics
-      if (hre.network.name === 'local') {
+      if (skipIfLocalNetwork()) {
         this.skip();
       }
       const userOp = new UserOperation({

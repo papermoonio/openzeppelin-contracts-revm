@@ -1,4 +1,3 @@
-const hre = require('hardhat');
 const { ethers, predeploy } = hre;
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -9,6 +8,7 @@ const { PackedUserOperation } = require('../helpers/eip712-types');
 const { shouldBehaveLikeAccountCore, shouldBehaveLikeAccountHolder } = require('./Account.behavior');
 const { shouldBehaveLikeERC1271 } = require('../utils/cryptography/ERC1271.behavior');
 const { shouldBehaveLikeERC7821 } = require('./extensions/ERC7821.behavior');
+const { skipIfLocalNetwork } = require('../helpers/network');
 
 async function fixture() {
   // EOAs and environment
@@ -44,7 +44,7 @@ async function fixture() {
 describe('AccountECDSA', function () {
   beforeEach(async function () {
     // Skip on REVM: requires deployed ERC-4337 contracts (EntryPoint, SenderCreator)
-    if (hre.network.name === 'local') {
+    if (skipIfLocalNetwork()) {
       this.skip();
     }
     Object.assign(this, await loadFixture(fixture));

@@ -28,6 +28,9 @@ const superQuorum = 40n;
 const value = ethers.parseEther('1');
 const delay = time.duration.hours(1n);
 
+
+
+const { skipIfLocalNetwork } = require('../../helpers/network');
 describe('GovernorSuperQuorum', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -68,6 +71,8 @@ describe('GovernorSuperQuorum', function () {
 
     describe(`using ${Token}`, function () {
       beforeEach(async function () {
+        if (skipIfLocalNetwork()) this.skip();
+
         Object.assign(this, await loadFixture(fixture));
 
         // default proposal

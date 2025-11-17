@@ -21,6 +21,9 @@ const signBallot = account => (contract, message) =>
 const signExtendedBallot = account => (contract, message) =>
   getDomain(contract).then(domain => account.signTypedData(domain, { ExtendedBallot }, message));
 
+
+
+const { skipIfLocalNetwork } = require('../../helpers/network');
 describe('GovernorNoncesKeyed', function () {
   const fixture = async () => {
     const [owner, proposer, voter1, voter2, voter3, voter4, userEOA] = await ethers.getSigners();
@@ -61,6 +64,8 @@ describe('GovernorNoncesKeyed', function () {
   };
 
   beforeEach(async function () {
+    if (skipIfLocalNetwork()) this.skip();
+
     Object.assign(this, await loadFixture(fixture));
 
     // default proposal

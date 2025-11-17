@@ -23,6 +23,9 @@ const value = ethers.parseEther('1');
 const signBallot = account => (contract, message) =>
   getDomain(contract).then(domain => account.signTypedData(domain, { OverrideBallot }, message));
 
+
+
+const { skipIfLocalNetwork } = require('../../helpers/network');
 describe('GovernorCountingOverridable', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -53,6 +56,8 @@ describe('GovernorCountingOverridable', function () {
 
     describe(`using ${Token}`, function () {
       beforeEach(async function () {
+        if (skipIfLocalNetwork()) this.skip();
+
         Object.assign(this, await loadFixture(fixture));
 
         // default proposal

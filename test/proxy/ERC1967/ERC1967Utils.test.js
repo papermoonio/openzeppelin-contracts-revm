@@ -1,9 +1,9 @@
-const hre = require('hardhat');
-const { ethers } = hre;
+const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
 const { getAddressInSlot, setSlot, ImplementationSlot, AdminSlot, BeaconSlot } = require('../../helpers/storage');
+const { skipIfLocalNetwork } = require('../../helpers/network');
 
 async function fixture() {
   const [, admin, anotherAccount] = await ethers.getSigners();
@@ -23,7 +23,7 @@ describe('ERC1967Utils', function () {
   describe('IMPLEMENTATION_SLOT', function () {
     beforeEach('set v1 implementation', async function () {
       // Skip on REVM: setSlot uses setStorageAt which is not supported
-      if (hre.network.name === 'local') {
+      if (skipIfLocalNetwork()) {
         this.skip();
       }
       await setSlot(this.utils, ImplementationSlot, this.v1);
@@ -73,7 +73,7 @@ describe('ERC1967Utils', function () {
   describe('ADMIN_SLOT', function () {
     beforeEach('set admin', async function () {
       // Skip on REVM: setSlot uses setStorageAt which is not supported
-      if (hre.network.name === 'local') {
+      if (skipIfLocalNetwork()) {
         this.skip();
       }
       await setSlot(this.utils, AdminSlot, this.admin);
@@ -106,7 +106,7 @@ describe('ERC1967Utils', function () {
   describe('BEACON_SLOT', function () {
     beforeEach('set beacon', async function () {
       // Skip on REVM: setSlot uses setStorageAt which is not supported
-      if (hre.network.name === 'local') {
+      if (skipIfLocalNetwork()) {
         this.skip();
       }
       this.beacon = await ethers.deployContract('UpgradeableBeaconMock', [this.v1]);

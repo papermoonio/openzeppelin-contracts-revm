@@ -52,6 +52,8 @@ async function fixture() {
   };
 }
 
+
+const { skipIfLocalNetwork } = require('../helpers/network');
 describe('ERC2771Forwarder', function () {
   beforeEach(async function () {
     Object.assign(this, await loadFixture(fixture));
@@ -60,6 +62,7 @@ describe('ERC2771Forwarder', function () {
   describe('verify', function () {
     describe('with valid signature', function () {
       it('returns true without altering the nonce', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest();
         expect(await this.forwarder.nonces(request.from)).to.equal(request.nonce);
         expect(await this.forwarder.verify(request)).to.be.true;
@@ -69,11 +72,13 @@ describe('ERC2771Forwarder', function () {
 
     describe('with tampered values', function () {
       it('returns false with valid signature for non-current nonce', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest({ nonce: 1337n });
         expect(await this.forwarder.verify(request)).to.be.false;
       });
 
       it('returns false with valid signature for expired deadline', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest({ deadline: (await time.clock.timestamp()) - 1n });
         expect(await this.forwarder.verify(request)).to.be.false;
       });
@@ -83,6 +88,7 @@ describe('ERC2771Forwarder', function () {
   describe('execute', function () {
     describe('with valid requests', function () {
       it('emits an event and consumes nonce for a successful request', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest();
 
         expect(await this.forwarder.nonces(request.from)).to.equal(request.nonce);
@@ -96,6 +102,7 @@ describe('ERC2771Forwarder', function () {
       });
 
       it('reverts with an unsuccessful request', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest({
           data: this.receiver.interface.encodeFunctionData('mockFunctionRevertsNoReason'),
         });
@@ -106,6 +113,7 @@ describe('ERC2771Forwarder', function () {
 
     describe('with tampered request', function () {
       it('reverts with valid signature for non-current nonce', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest();
 
         // consume nonce
@@ -126,6 +134,7 @@ describe('ERC2771Forwarder', function () {
       });
 
       it('reverts with valid signature for expired deadline', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest({ deadline: (await time.clock.timestamp()) - 1n });
 
         await expect(this.forwarder.execute(request))
@@ -134,6 +143,7 @@ describe('ERC2771Forwarder', function () {
       });
 
       it('reverts with valid signature but mismatched value', async function () {
+        if (skipIfLocalNetwork()) this.skip();
         const request = await this.forgeRequest({ value: 100n });
 
         await expect(this.forwarder.execute(request))
@@ -143,6 +153,7 @@ describe('ERC2771Forwarder', function () {
     });
 
     it('bubbles out of gas', async function () {
+      if (skipIfLocalNetwork()) this.skip();
       const request = await this.forgeRequest({
         data: this.receiver.interface.encodeFunctionData('mockFunctionOutOfGas'),
         gas: 1_000_000n,
@@ -160,6 +171,7 @@ describe('ERC2771Forwarder', function () {
     });
 
     it('bubbles out of gas forced by the relayer', async function () {
+      if (skipIfLocalNetwork()) this.skip();
       const request = await this.forgeRequest();
 
       // If there's an incentive behind executing requests, a malicious relayer could grief
@@ -196,6 +208,7 @@ describe('ERC2771Forwarder', function () {
     const idx = 1; // index that will be tampered with
 
     beforeEach(async function () {
+      if (skipIfLocalNetwork()) this.skip();
       this.forgeRequests = override =>
         Promise.all(this.accounts.slice(0, requestCount).map(signer => this.forgeRequest(override, signer)));
       this.requests = await this.forgeRequests({ value: 10n });

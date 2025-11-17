@@ -1,11 +1,11 @@
-const hre = require('hardhat');
-const { ethers } = hre;
+const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
 const { forceDeployCode } = require('../helpers/deploy');
 const { product } = require('../helpers/iterate');
 const { SIZES } = require('../../scripts/generate/templates/Packing.opts');
+const { skipIfLocalNetwork } = require('../helpers/network');
 
 async function fixture() {
   return { mock: await forceDeployCode('$Packing') };
@@ -14,7 +14,7 @@ async function fixture() {
 describe('Packing', function () {
   beforeEach(async function () {
     // Skip on REVM: forceDeployCode uses setCode() which is Hardhat-only
-    if (hre.network.name === 'local') {
+    if (skipIfLocalNetwork()) {
       this.skip();
     }
     Object.assign(this, await loadFixture(fixture));

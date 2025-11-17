@@ -78,7 +78,7 @@ module.exports = {
     settings: {
       optimizer: {
         enabled: true,
-        runs: argv.runs,
+        runs: 99999,
       },
       evmVersion: argv.evm,
       viaIR: argv.ir,

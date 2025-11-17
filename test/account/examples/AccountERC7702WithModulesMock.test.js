@@ -1,4 +1,3 @@
-const hre = require('hardhat');
 const { ethers, predeploy } = hre;
 const { loadFixture, setBalance } = require('@nomicfoundation/hardhat-network-helpers');
 
@@ -12,6 +11,7 @@ const { shouldBehaveLikeERC1271 } = require('../../utils/cryptography/ERC1271.be
 const { shouldBehaveLikeERC7821 } = require('../extensions/ERC7821.behavior');
 
 const { MODULE_TYPE_VALIDATOR } = require('../../helpers/erc7579');
+const { skipIfLocalNetwork } = require('../../helpers/network');
 
 async function fixture() {
   // EOAs and environment
@@ -49,7 +49,7 @@ async function fixture() {
 describe('AccountERC7702WithModules: ERC-7702 account with ERC-7579 modules supports', function () {
   beforeEach(async function () {
     // Skip on REVM: uses setBalance which is Hardhat-only
-    if (hre.network.name === 'local') {
+    if (skipIfLocalNetwork()) {
       this.skip();
     }
     Object.assign(this, await loadFixture(fixture));

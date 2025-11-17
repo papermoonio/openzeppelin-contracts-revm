@@ -89,6 +89,21 @@ extendEnvironment((hre) => {
           if (!tx.maxFeePerGas && !tx.gasPrice) {
             tx.maxFeePerGas = 2000000000; // 2 gwei
           }
+
+          // Add 3x gas buffer to handle REVM's dryrun block.number issue
+          // REVM dryrun uses previous block number, causing gas underestimation for Checkpoint operations
+          // When dryrun thinks it can UPDATE an existing checkpoint, but actual execution needs to CREATE new one
+          if (!tx.gasLimit) {
+            try {
+              const estimated = await this.estimateGas(tx);
+              // 3x buffer for Checkpoint operations (UPDATE vs CREATE mismatch)
+              tx.gasLimit = estimated * 3n;
+            } catch (error) {
+              // If estimation fails, let the transaction proceed without explicit gasLimit
+              // The network will use its default gas limit
+            }
+          }
+
           return originalSendTransaction(tx);
         };
 

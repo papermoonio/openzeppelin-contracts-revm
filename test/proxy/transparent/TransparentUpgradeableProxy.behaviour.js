@@ -1,9 +1,9 @@
-const hre = require('hardhat');
-const { ethers } = hre;
+const { ethers } = require('hardhat');
 const { expect } = require('chai');
 
 const { impersonate } = require('../../helpers/account');
 const { getAddressInSlot, ImplementationSlot, AdminSlot } = require('../../helpers/storage');
+const { skipIfLocalNetwork } = require('../../helpers/network');
 
 // createProxy, initialOwner, accounts
 module.exports = function shouldBehaveLikeTransparentUpgradeableProxy() {
@@ -40,7 +40,7 @@ module.exports = function shouldBehaveLikeTransparentUpgradeableProxy() {
 
   beforeEach(async function () {
     // Skip on REVM: createProxyWithImpersonatedProxyAdmin uses impersonateAccount which is not supported
-    if (hre.network.name === 'local') {
+    if (skipIfLocalNetwork()) {
       this.skip();
     }
     Object.assign(this, await this.createProxyWithImpersonatedProxyAdmin(this.implementationV0, '0x'));
