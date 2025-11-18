@@ -236,4 +236,7 @@ function shouldSkipTestFile(filename) {
   return false;
 }
 
-console.log('✓ REVM compatibility layer loaded (loadFixture patched, account funding enabled)');
+// REVM compatibility patches are applied based on network:
+// - loadFixture: patched for all non-hardhat networks (no snapshot support)
+// - account funding: only for 'local' network (REVM)
+// - priority fees: only for 'local' network (REVM)

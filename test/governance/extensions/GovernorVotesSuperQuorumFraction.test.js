@@ -25,7 +25,7 @@ const value = ethers.parseEther('1');
 
 
 
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 describe('GovernorVotesSuperQuorumFraction', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -57,7 +57,7 @@ describe('GovernorVotesSuperQuorumFraction', function () {
 
     describe(`using ${Token}`, function () {
       beforeEach(async function () {
-        if (skipIfLocalNetwork()) this.skip();
+        if (skipIfNotHardhat()) this.skip();
 
         Object.assign(this, await loadFixture(fixture));
 

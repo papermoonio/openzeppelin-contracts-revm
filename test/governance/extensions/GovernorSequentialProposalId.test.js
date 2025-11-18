@@ -35,7 +35,7 @@ async function deployToken(contractName) {
 
 
 
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 describe('GovernorSequentialProposalId', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -174,7 +174,7 @@ describe('GovernorSequentialProposalId', function () {
       });
 
       it('nominal workflow', async function () {
-        if (skipIfLocalNetwork()) this.skip();
+        if (skipIfNotHardhat()) this.skip();
 
         await this.helper.connect(this.proposer).propose();
         await this.helper.waitForSnapshot();

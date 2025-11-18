@@ -22,7 +22,7 @@ const votingPeriod = 16n;
 const value = ethers.parseEther('1');
 
 
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 describe('GovernorCountingFractional', function () {
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
@@ -79,7 +79,7 @@ describe('GovernorCountingFractional', function () {
       });
 
       it('nominal is unaffected', async function () {
-        if (skipIfLocalNetwork()) this.skip();
+        if (skipIfNotHardhat()) this.skip();
 
         await this.helper.connect(this.proposer).propose();
         await this.helper.waitForSnapshot();
@@ -99,7 +99,7 @@ describe('GovernorCountingFractional', function () {
 
       describe('voting with a fraction of the weight', function () {
         it('twice', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           await this.helper.connect(this.proposer).propose();
           await this.helper.waitForSnapshot();
@@ -139,7 +139,7 @@ describe('GovernorCountingFractional', function () {
         });
 
         it('fractional then nominal', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           await this.helper.connect(this.proposer).propose();
           await this.helper.waitForSnapshot();
@@ -182,7 +182,7 @@ describe('GovernorCountingFractional', function () {
         });
 
         it('revert if params spend more than available', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           await this.helper.connect(this.proposer).propose();
           await this.helper.waitForSnapshot();
@@ -202,7 +202,7 @@ describe('GovernorCountingFractional', function () {
         });
 
         it('revert if no weight remaining', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           await this.helper.connect(this.proposer).propose();
           await this.helper.waitForSnapshot();
@@ -220,7 +220,7 @@ describe('GovernorCountingFractional', function () {
         });
 
         it('revert if params are not properly formatted #1', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           await this.helper.connect(this.proposer).propose();
           await this.helper.waitForSnapshot();
@@ -235,7 +235,7 @@ describe('GovernorCountingFractional', function () {
         });
 
         it('revert if params are not properly formatted #2', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           await this.helper.connect(this.proposer).propose();
           await this.helper.waitForSnapshot();
@@ -250,7 +250,7 @@ describe('GovernorCountingFractional', function () {
         });
 
         it('revert if vote type is invalid', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           await this.helper.connect(this.proposer).propose();
           await this.helper.waitForSnapshot();

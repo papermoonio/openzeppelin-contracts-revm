@@ -9,7 +9,7 @@ const time = require('../helpers/time');
 
 const { shouldSupportInterfaces } = require('../utils/introspection/SupportsInterface.behavior');
 const { shouldBehaveLikeERC6372 } = require('./utils/ERC6372.behavior');
-const { skipIfLocalNetwork } = require('../helpers/network');
+const { skipIfNotHardhat } = require('../helpers/network');
 
 const TOKENS = [
   { Token: '$ERC20Votes', mode: 'blocknumber' },
@@ -47,7 +47,7 @@ async function deployToken(contractName) {
 function skipIfBlocknumberMode(mode) {
   // Originally for blocknumber mode only, but time.increaseTo() also fails on timestamp mode
   // So we skip all time-dependent tests on REVM local network
-  if (skipIfLocalNetwork()) {
+  if (skipIfNotHardhat()) {
     return true;
   }
   return false;
@@ -304,7 +304,7 @@ describe('Governor', function () {
 
           it('if proposer has below threshold votes', async function () {
             // Skip on REVM: checkpoint timing issue - votes from fixture delegation not available at clock()-1
-            if (skipIfLocalNetwork()) {
+            if (skipIfNotHardhat()) {
               this.skip();
             }
             const votes = ethers.parseEther('10');

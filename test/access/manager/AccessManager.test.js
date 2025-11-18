@@ -6,7 +6,7 @@ const { impersonate } = require('../../helpers/account');
 const { MAX_UINT48 } = require('../../helpers/constants');
 const { selector } = require('../../helpers/methods');
 const time = require('../../helpers/time');
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 
 const {
   buildBaseRoles,
@@ -554,7 +554,7 @@ describe('AccessManager', function () {
             callerHasAnExecutionDelay() {
               it('access has role in effect and execution delay is set', async function () {
                 // Skip on REVM: uses time.clock.timestamp()
-                if (skipIfLocalNetwork()) {
+                if (skipIfNotHardhat()) {
                   this.skip();
                 }
 
@@ -571,7 +571,7 @@ describe('AccessManager', function () {
             callerHasNoExecutionDelay() {
               it('access has role in effect without execution delay', async function () {
                 // Skip on REVM: uses time.clock.timestamp()
-                if (skipIfLocalNetwork()) {
+                if (skipIfNotHardhat()) {
                   this.skip();
                 }
 
@@ -739,7 +739,7 @@ describe('AccessManager', function () {
         beforeEach('schedule operation', async function () {
           // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
           // via prepareOperation helper. These methods require Hardhat Network RPC calls.
-          if (skipIfLocalNetwork()) {
+          if (skipIfNotHardhat()) {
             this.skip();
           }
 
@@ -917,7 +917,7 @@ describe('AccessManager', function () {
 
           beforeEach('sets old delay', async function () {
             // Skip on REVM: uses time.increaseBy.timestamp()
-            if (skipIfLocalNetwork()) {
+            if (skipIfNotHardhat()) {
               this.skip();
             }
 
@@ -945,7 +945,7 @@ describe('AccessManager', function () {
 
           beforeEach('sets old delay', async function () {
             // Skip on REVM: uses time.increaseBy.timestamp()
-            if (skipIfLocalNetwork()) {
+            if (skipIfNotHardhat()) {
               this.skip();
             }
 
@@ -1013,7 +1013,7 @@ describe('AccessManager', function () {
 
           beforeEach('sets old delay', async function () {
             // Skip on REVM: uses time.increaseBy.timestamp()
-            if (skipIfLocalNetwork()) {
+            if (skipIfNotHardhat()) {
               this.skip();
             }
 
@@ -1040,7 +1040,7 @@ describe('AccessManager', function () {
 
           beforeEach('sets old delay', async function () {
             // Skip on REVM: uses time.increaseBy.timestamp()
-            if (skipIfLocalNetwork()) {
+            if (skipIfNotHardhat()) {
               this.skip();
             }
 
@@ -1235,7 +1235,7 @@ describe('AccessManager', function () {
             describe('with grant delay', function () {
               beforeEach('set grant delay and grant role', async function () {
                 // Skip on REVM: uses time.increaseBy.timestamp() and time.clock.timestamp()
-                if (skipIfLocalNetwork()) {
+                if (skipIfNotHardhat()) {
                   this.skip();
                 }
 
@@ -1314,7 +1314,7 @@ describe('AccessManager', function () {
             describe('without grant delay', function () {
               beforeEach('set granting delay', async function () {
                 // Skip on REVM: uses time.increaseBy.timestamp()
-                if (skipIfLocalNetwork()) {
+                if (skipIfNotHardhat()) {
                   this.skip();
                 }
 
@@ -1366,7 +1366,7 @@ describe('AccessManager', function () {
             describe('with grant delay', function () {
               beforeEach('set granting delay', async function () {
                 // Skip on REVM: uses time.increaseBy.timestamp() and time.clockFromReceipt.timestamp()
-                if (skipIfLocalNetwork()) {
+                if (skipIfNotHardhat()) {
                   this.skip();
                 }
 
@@ -1482,7 +1482,7 @@ describe('AccessManager', function () {
             describe('without grant delay', function () {
               beforeEach('set granting delay', async function () {
                 // Skip on REVM: uses time.increaseBy.timestamp()
-                if (skipIfLocalNetwork()) {
+                if (skipIfNotHardhat()) {
                   this.skip();
                 }
 
@@ -1842,7 +1842,7 @@ describe('AccessManager', function () {
     beforeEach('set target function role', async function () {
       // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
       // via prepareOperation helper. These methods require Hardhat Network RPC calls.
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 
@@ -2237,7 +2237,7 @@ describe('AccessManager', function () {
 
     it('executes with a delay consuming the scheduled operation', async function () {
       // Skip on REVM: uses prepareOperation and time.increaseBy.timestamp()
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 
@@ -2261,7 +2261,7 @@ describe('AccessManager', function () {
 
     it('executes with no delay consuming a scheduled operation', async function () {
       // Skip on REVM: uses prepareOperation and time.increaseBy.timestamp()
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 
@@ -2300,7 +2300,7 @@ describe('AccessManager', function () {
 
     it('reverts executing twice', async function () {
       // Skip on REVM: uses prepareOperation and time.increaseBy.timestamp()
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 
@@ -2326,7 +2326,7 @@ describe('AccessManager', function () {
     beforeEach('define scheduling parameters', async function () {
       // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
       // via prepareOperation helper. These methods require Hardhat Network RPC calls.
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 
@@ -2401,7 +2401,7 @@ describe('AccessManager', function () {
     beforeEach('setup scheduling', async function () {
       // Skip on REVM: This section uses time manipulation (time.latest(), time.increaseTo())
       // via prepareOperation helper. These methods require Hardhat Network RPC calls.
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 

@@ -42,7 +42,7 @@ async function fixture() {
 }
 
 
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 describe('Time', function () {
   beforeEach(async function () {
     Object.assign(this, await loadFixture(fixture));
@@ -50,13 +50,13 @@ describe('Time', function () {
 
   describe('clocks', function () {
     it('timestamp', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       expect(await this.mock.$timestamp()).to.equal(await time.clock.timestamp());
     });
 
     it('block number', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       expect(await this.mock.$blockNumber()).to.equal(await time.clock.blocknumber());
     });
@@ -96,7 +96,7 @@ describe('Time', function () {
     });
 
     it('get & getFull', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const timepoint = await time.clock.timestamp();
       const valueBefore = 24194n;
@@ -116,7 +116,7 @@ describe('Time', function () {
     });
 
     it('withUpdate', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const timepoint = await time.clock.timestamp();
       const valueBefore = 24194n;

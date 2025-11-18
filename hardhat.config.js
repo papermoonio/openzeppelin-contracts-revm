@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+require('dotenv').config();
 
 const { argv } = require('yargs/yargs')()
   .env('')
@@ -122,6 +123,14 @@ module.exports = {
         '0xa267530f49f8280200edf313ee7af6b827f2a8bce2897751d06a843f644967b1',
         '0x47c99abed3324a2707c28affff1267e45918ec8c3f20b8aa892e8b065d2942dd'
       ],
+    },
+    moonbase: {
+      url: 'https://moonbase-alpha.drpc.org',
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
+    },
+    sepolia: {
+      url: 'https://sepolia.drpc.org',
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
     }
   },
   exposed: {

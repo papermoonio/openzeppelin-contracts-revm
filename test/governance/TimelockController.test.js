@@ -63,7 +63,7 @@ async function fixture() {
 }
 
 
-const { skipIfLocalNetwork } = require('../helpers/network');
+const { skipIfNotHardhat } = require('../helpers/network');
 describe('TimelockController', function () {
   beforeEach(async function () {
     Object.assign(this, await loadFixture(fixture));
@@ -328,7 +328,7 @@ describe('TimelockController', function () {
           });
 
           it('revert if execution comes too early 2/2', async function () {
-            if (skipIfLocalNetwork()) this.skip();
+            if (skipIfNotHardhat()) this.skip();
 
             // -1 is too tight, test sometime fails
             await this.mock.getTimestamp(this.operation.id).then(clock => time.increaseTo.timestamp(clock - 5n));
@@ -350,7 +350,7 @@ describe('TimelockController', function () {
 
           describe('on time', function () {
             beforeEach(async function () {
-              if (skipIfLocalNetwork()) this.skip();
+              if (skipIfNotHardhat()) this.skip();
 
               await this.mock.getTimestamp(this.operation.id).then(time.increaseTo.timestamp);
             });
@@ -388,7 +388,7 @@ describe('TimelockController', function () {
             });
 
             it('prevents reentrancy execution', async function () {
-              if (skipIfLocalNetwork()) this.skip();
+              if (skipIfNotHardhat()) this.skip();
 
               // Create operation
               const reentrant = await ethers.deployContract('$TimelockReentrant');
@@ -672,7 +672,7 @@ describe('TimelockController', function () {
           });
 
           it('revert if execution comes too early 2/2', async function () {
-            if (skipIfLocalNetwork()) this.skip();
+            if (skipIfNotHardhat()) this.skip();
 
             // -1 is to tight, test sometime fails
             await this.mock.getTimestamp(this.operation.id).then(clock => time.increaseTo.timestamp(clock - 5n));
@@ -694,7 +694,7 @@ describe('TimelockController', function () {
 
           describe('on time', function () {
             beforeEach(async function () {
-              if (skipIfLocalNetwork()) this.skip();
+              if (skipIfNotHardhat()) this.skip();
 
               await this.mock.getTimestamp(this.operation.id).then(time.increaseTo.timestamp);
             });
@@ -787,7 +787,7 @@ describe('TimelockController', function () {
             });
 
             it('prevents reentrancy execution', async function () {
-              if (skipIfLocalNetwork()) this.skip();
+              if (skipIfNotHardhat()) this.skip();
 
               // Create operation
               const reentrant = await ethers.deployContract('$TimelockReentrant');
@@ -872,7 +872,7 @@ describe('TimelockController', function () {
         });
 
         it('partial execution', async function () {
-          if (skipIfLocalNetwork()) this.skip();
+          if (skipIfNotHardhat()) this.skip();
 
           const operation = genOperationBatch(
             [this.callreceivermock, this.callreceivermock, this.callreceivermock],
@@ -966,7 +966,7 @@ describe('TimelockController', function () {
     });
 
     it('timelock scheduled maintenance', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const newDelay = time.duration.hours(6);
       const operation = genOperation(
@@ -997,7 +997,7 @@ describe('TimelockController', function () {
 
   describe('dependency', function () {
     beforeEach(async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       this.operation1 = genOperation(
         '0xdE66bD4c97304200A95aE0AadA32d6d01A867E39',
@@ -1079,7 +1079,7 @@ describe('TimelockController', function () {
     this.timeout(10000);
 
     it('call', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const operation = genOperation(
         this.implementation2,
@@ -1103,7 +1103,7 @@ describe('TimelockController', function () {
     });
 
     it('call reverting', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const operation = genOperation(
         this.callreceivermock,
@@ -1127,7 +1127,7 @@ describe('TimelockController', function () {
     });
 
     it('call throw', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const operation = genOperation(
         this.callreceivermock,
@@ -1152,7 +1152,7 @@ describe('TimelockController', function () {
     });
 
     it('call out of gas', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const operation = genOperation(
         this.callreceivermock,
@@ -1178,7 +1178,7 @@ describe('TimelockController', function () {
     });
 
     it('call payable with eth', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const operation = genOperation(
         this.callreceivermock,
@@ -1208,7 +1208,7 @@ describe('TimelockController', function () {
     });
 
     it('call nonpayable with eth', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const operation = genOperation(
         this.callreceivermock,
@@ -1238,7 +1238,7 @@ describe('TimelockController', function () {
     });
 
     it('call reverting with eth', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
 
       const operation = genOperation(
         this.callreceivermock,

@@ -16,7 +16,7 @@ const MODES = {
 const AMOUNTS = [ethers.parseEther('10000000'), 10n, 20n];
 
 
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 describe('VotesExtended', function () {
   for (const [mode, artifact] of Object.entries(MODES)) {
     const fixture = async () => {
@@ -107,7 +107,7 @@ describe('VotesExtended', function () {
       });
 
       it('checkpoint delegates', async function () {
-        if (skipIfLocalNetwork()) this.skip();
+        if (skipIfNotHardhat()) this.skip();
         const tx = await this.votes.delegate(this.accounts[0], ethers.Typed.address(this.accounts[1]));
         const timepoint = await time.clockFromReceipt[mode](tx);
         await mine(2);
@@ -133,7 +133,7 @@ describe('VotesExtended', function () {
       });
 
       it('checkpoint balances', async function () {
-        if (skipIfLocalNetwork()) this.skip();
+        if (skipIfNotHardhat()) this.skip();
         const tx = await this.votes.$_mint(this.accounts[0].address, 100n);
         const timepoint = await time.clockFromReceipt[mode](tx);
         await mine(2);

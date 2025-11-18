@@ -27,7 +27,7 @@ async function fixture() {
 }
 
 
-const { skipIfLocalNetwork } = require('../helpers/network');
+const { skipIfNotHardhat } = require('../helpers/network');
 describe('RelayedCall', function () {
   beforeEach(async function () {
     Object.assign(this, await loadFixture(fixture));
@@ -100,7 +100,7 @@ describe('RelayedCall', function () {
     });
 
     it('input format', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
       // deploy relayer
       await this.mock.$getRelayer();
 
@@ -197,7 +197,7 @@ describe('RelayedCall', function () {
     });
 
     it('input format', async function () {
-      if (skipIfLocalNetwork()) this.skip();
+      if (skipIfNotHardhat()) this.skip();
       // deploy relayer
       await this.mock.$getRelayer(ethers.Typed.bytes32(this.salt));
 

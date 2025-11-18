@@ -10,7 +10,9 @@ const DUMMY_UNSUPPORTED_ID_2 = '0xbaadcafe';
 const DUMMY_ACCOUNT = '0x1111111111111111111111111111111111111111';
 
 async function fixture() {
-  return { mock: await ethers.deployContract('$ERC165Checker') };
+  const mock = await ethers.deployContract('$ERC165Checker');
+  await mock.waitForDeployment();
+  return { mock };
 }
 
 describe('ERC165Checker', function () {
@@ -21,6 +23,7 @@ describe('ERC165Checker', function () {
   describe('ERC165 missing return data', function () {
     before(async function () {
       this.target = await ethers.deployContract('ERC165MissingData');
+      await this.target.waitForDeployment();
     });
 
     it('does not support ERC165', async function () {
@@ -47,6 +50,7 @@ describe('ERC165Checker', function () {
   describe('ERC165 malicious return data', function () {
     beforeEach(async function () {
       this.target = await ethers.deployContract('ERC165MaliciousData');
+      await this.target.waitForDeployment();
     });
 
     it('does not support ERC165', async function () {
@@ -73,6 +77,7 @@ describe('ERC165Checker', function () {
   describe('ERC165 revert on invalid interface', function () {
     beforeEach(async function () {
       this.target = await ethers.deployContract('ERC165RevertInvalid', [[DUMMY_ID]]);
+      await this.target.waitForDeployment();
     });
 
     it('does not support ERC165', async function () {
@@ -100,6 +105,7 @@ describe('ERC165Checker', function () {
   describe('ERC165 not supported', function () {
     beforeEach(async function () {
       this.target = await ethers.deployContract('ERC165NotSupported');
+      await this.target.waitForDeployment();
     });
 
     it('does not support ERC165', async function () {
@@ -126,6 +132,7 @@ describe('ERC165Checker', function () {
   describe('ERC165 supported', function () {
     beforeEach(async function () {
       this.target = await ethers.deployContract('ERC165InterfacesSupported', [[]]);
+      await this.target.waitForDeployment();
     });
 
     it('supports ERC165', async function () {
@@ -152,6 +159,7 @@ describe('ERC165Checker', function () {
   describe('ERC165 and single interface supported', function () {
     beforeEach(async function () {
       this.target = await ethers.deployContract('ERC165InterfacesSupported', [[DUMMY_ID]]);
+      await this.target.waitForDeployment();
     });
 
     it('supports ERC165', async function () {
@@ -179,6 +187,7 @@ describe('ERC165Checker', function () {
     const supportedInterfaces = [DUMMY_ID, DUMMY_ID_2, DUMMY_ID_3];
     beforeEach(async function () {
       this.target = await ethers.deployContract('ERC165InterfacesSupported', [supportedInterfaces]);
+      await this.target.waitForDeployment();
     });
 
     it('supports ERC165', async function () {
@@ -259,6 +268,7 @@ describe('ERC165Checker', function () {
 
   it('Return bomb resistance', async function () {
     this.target = await ethers.deployContract('ERC165ReturnBombMock');
+      await this.target.waitForDeployment();
 
     const { gasUsed: gasUsed1 } = await this.mock.$supportsInterface.send(this.target, DUMMY_ID).then(tx => tx.wait());
     expect(gasUsed1).to.be.lessThan(120_000n); // 3*30k + 21k + some margin

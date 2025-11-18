@@ -5,7 +5,7 @@ const { setStorageAt } = require('@nomicfoundation/hardhat-network-helpers');
 const { EXECUTION_ID_STORAGE_SLOT, EXPIRATION, prepareOperation } = require('../../helpers/access-manager');
 const { impersonate } = require('../../helpers/account');
 const time = require('../../helpers/time');
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 
 // ============ COMMON PREDICATES ============
 
@@ -144,7 +144,7 @@ function testAsClosable({ closed, open }) {
 function testAsDelay(type, { before, after }) {
   beforeEach('define timestamp when delay takes effect', async function () {
     // Skip on REVM: time.clock.timestamp() and time.increaseTo.timestamp() require Hardhat Network
-    if (skipIfLocalNetwork()) {
+    if (skipIfNotHardhat()) {
       this.skip();
     }
 
@@ -178,7 +178,7 @@ function testAsSchedulableOperation({ scheduled: { before, after, expired }, not
   describe('when operation is scheduled', function () {
     beforeEach('schedule operation', async function () {
       // Skip on REVM: impersonate() and prepareOperation() require Hardhat Network
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 
@@ -246,7 +246,7 @@ function testAsRestrictedOperation({ callerIsTheManager: { executing, notExecuti
   describe('when the call comes from the manager (msg.sender == manager)', function () {
     beforeEach('define caller as manager', async function () {
       // Skip on REVM: impersonate() requires Hardhat Network
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
 

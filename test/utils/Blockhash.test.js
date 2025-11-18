@@ -16,10 +16,10 @@ async function fixture() {
 }
 
 
-const { skipIfLocalNetwork } = require('../helpers/network');
+const { skipIfNotHardhat } = require('../helpers/network');
 describe('Blockhash', function () {
   beforeEach(async function () {
-    if (skipIfLocalNetwork()) this.skip();
+    if (skipIfNotHardhat()) this.skip();
 
     Object.assign(this, await loadFixture(fixture));
   });

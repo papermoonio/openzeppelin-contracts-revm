@@ -8,7 +8,7 @@ const { PackedUserOperation } = require('../../helpers/eip712-types');
 const { shouldBehaveLikeAccountCore } = require('../Account.behavior');
 const { shouldBehaveLikeAccountERC7579 } = require('./AccountERC7579.behavior');
 const { shouldBehaveLikeERC1271 } = require('../../utils/cryptography/ERC1271.behavior');
-const { skipIfLocalNetwork } = require('../../helpers/network');
+const { skipIfNotHardhat } = require('../../helpers/network');
 
 async function fixture() {
   // EOAs and environment
@@ -38,7 +38,7 @@ async function fixture() {
 describe('AccountERC7579', function () {
   beforeEach(async function () {
     // Skip on REVM: requires deployed ERC-4337 contracts (EntryPoint, SenderCreator)
-    if (skipIfLocalNetwork()) {
+    if (skipIfNotHardhat()) {
       this.skip();
     }
     Object.assign(this, await loadFixture(fixture));

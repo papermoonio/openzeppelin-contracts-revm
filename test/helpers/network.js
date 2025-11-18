@@ -1,48 +1,48 @@
 /**
  * Network detection and compatibility helpers for testing
  *
- * Provides utilities to detect REVM (local network) and handle
- * test cases that require features not available in REVM.
+ * Provides utilities to detect network type and handle
+ * test cases that require Hardhat Network-specific features.
  */
 
 const hre = require('hardhat');
 
 /**
- * Check if running on REVM (local network)
- * @returns {boolean} true if network is 'local' (REVM), false otherwise
+ * Check if running on Hardhat Network
+ * @returns {boolean} true if network is 'hardhat', false otherwise
  */
-function isLocalNetwork() {
-  return hre.network.name === 'local';
+function isHardhatNetwork() {
+  return hre.network.name === 'hardhat';
 }
 
 /**
- * Skip test if running on REVM (local network)
+ * Skip test if NOT running on Hardhat Network
  *
  * Use this helper to skip tests that require Hardhat Network-specific features
- * not available in REVM:
+ * not available in other networks (REVM, moonbase, mainnet, etc.):
  * - mine() - Manual block mining
  * - evm_setCode - Runtime code modification
- * - evm_snapshot/evm_revert - State snapshots
+ * - evm_snapshot/evm_revert - State snapshots (handled by loadFixture patch)
  * - impersonateAccount - Account impersonation without private key
  * - setBalance - Arbitrary balance setting
  *
  * Usage in test:
  * ```javascript
- * const { skipIfLocalNetwork } = require('../helpers/network');
+ * const { skipIfNotHardhat } = require('../helpers/network');
  *
  * it('test that uses mine()', function () {
- *   if (skipIfLocalNetwork()) this.skip();
+ *   if (skipIfNotHardhat()) this.skip();
  *   // ... test code
  * });
  * ```
  *
- * @returns {boolean} true if should skip (on REVM), false otherwise
+ * @returns {boolean} true if should skip (not on Hardhat), false otherwise
  */
-function skipIfLocalNetwork() {
-  return isLocalNetwork();
+function skipIfNotHardhat() {
+  return !isHardhatNetwork();
 }
 
 module.exports = {
-  isLocalNetwork,
-  skipIfLocalNetwork,
+  isHardhatNetwork,
+  skipIfNotHardhat,
 };

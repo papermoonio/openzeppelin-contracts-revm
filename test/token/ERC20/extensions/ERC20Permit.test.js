@@ -4,7 +4,7 @@ const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
 const { getDomain, domainSeparator, Permit } = require('../../../helpers/eip712');
 const time = require('../../../helpers/time');
-const { skipIfLocalNetwork } = require('../../../helpers/network');
+const { skipIfNotHardhat } = require('../../../helpers/network');
 
 const name = 'My Token';
 const symbol = 'MTKN';
@@ -97,7 +97,7 @@ describe('ERC20Permit', function () {
 
     it('rejects expired permit', async function () {
       // Skip on REVM: time.clock.timestamp uses time.latest() which is Hardhat-only
-      if (skipIfLocalNetwork()) {
+      if (skipIfNotHardhat()) {
         this.skip();
       }
       const deadline = (await time.clock.timestamp()) - time.duration.weeks(1);
