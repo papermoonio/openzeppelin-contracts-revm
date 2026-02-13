@@ -87,7 +87,7 @@ extendEnvironment((hre) => {
             tx.maxPriorityFeePerGas = 1000; // 1000 wei (safe margin above observed requirements)
           }
           if (!tx.maxFeePerGas && !tx.gasPrice) {
-            tx.maxFeePerGas = 2000000000; // 2 gwei
+            tx.maxFeePerGas = 500000000000;
           }
 
           // Add 3x gas buffer to handle REVM's dryrun block.number issue

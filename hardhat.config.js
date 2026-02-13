@@ -79,7 +79,7 @@ module.exports = {
     settings: {
       optimizer: {
         enabled: true,
-        runs: 99999,
+        runs: argv.runs,
       },
       evmVersion: argv.evm,
       viaIR: argv.ir,
@@ -124,14 +124,14 @@ module.exports = {
         '0x47c99abed3324a2707c28affff1267e45918ec8c3f20b8aa892e8b065d2942dd'
       ],
     },
-    moonbase: {
-      url: 'https://moonbase-alpha.drpc.org',
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
-    },
-    sepolia: {
-      url: 'https://sepolia.drpc.org',
-      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
-    }
+    // moonbase: {
+    //   url: 'https://moonbase-alpha.drpc.org',
+    //   accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
+    // },
+    // sepolia: {
+    //   url: 'https://sepolia.drpc.org',
+    //   accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
+    // }
   },
   exposed: {
     imports: true,

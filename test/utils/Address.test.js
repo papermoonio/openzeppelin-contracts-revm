@@ -2,6 +2,7 @@ const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 const { PANIC_CODES } = require('@nomicfoundation/hardhat-chai-matchers/panic');
+const { skipIfNotHardhat } = require('../helpers/network');
 
 const coder = ethers.AbiCoder.defaultAbiCoder();
 
@@ -114,6 +115,7 @@ describe('Address', function () {
       });
 
       it('reverts when the called function runs out of gas', async function () {
+        if (skipIfNotHardhat()) this.skip(); // REVM minimum gas (~877k) exceeds 120k, tx rejected before execution
         const call = this.target.interface.encodeFunctionData('mockFunctionOutOfGas');
 
         await expect(this.mock.$functionCall(this.target, call, { gasLimit: 120_000n })).to.be.revertedWithCustomError(

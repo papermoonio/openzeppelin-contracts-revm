@@ -6,6 +6,7 @@ const { PANIC_CODES } = require('@nomicfoundation/hardhat-chai-matchers/panic');
 
 const { GovernorHelper, timelockSalt } = require('../../helpers/governance');
 const { VoteType } = require('../../helpers/enums');
+const { skipIfNotHardhat } = require('../../helpers/network');
 
 const TOKENS = [
   { Token: '$ERC20Votes', mode: 'blocknumber' },
@@ -28,6 +29,9 @@ const value = ethers.parseEther('1');
 const delay = 3600n;
 
 describe('GovernorStorage', function () {
+  before(function () {
+    if (skipIfNotHardhat()) this.skip(); // $GovernorStorageMock bytecode exceeds REVM BlobTooLarge limit
+  });
   for (const { Token, mode } of TOKENS) {
     const fixture = async () => {
       const [deployer, owner, proposer, voter1, voter2, voter3, voter4] = await ethers.getSigners();

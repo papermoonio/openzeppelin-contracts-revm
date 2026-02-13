@@ -1,6 +1,7 @@
 const { ethers } = require('hardhat');
 const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
+const { skipIfNotHardhat } = require('../../helpers/network');
 
 const DUMMY_ID = '0xdeadbeef';
 const DUMMY_ID_2 = '0xcafebabe';
@@ -267,6 +268,7 @@ describe('ERC165Checker', function () {
   });
 
   it('Return bomb resistance', async function () {
+    if (skipIfNotHardhat()) this.skip(); // REVM gas metering differs significantly
     this.target = await ethers.deployContract('ERC165ReturnBombMock');
       await this.target.waitForDeployment();
 

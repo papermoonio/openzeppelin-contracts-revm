@@ -26,7 +26,7 @@
     "generate": "scripts/generate/run.js",
     "pragma": "npm run compile && scripts/minimize-pragma.js artifacts/build-info/*",
     "version": "scripts/release/version.sh",
-    "test": ". scripts/set-max-old-space-size.sh && hardhat test",
+    "test": "npx hardhat test",
     "test:generation": "scripts/checks/generation.sh",
     "test:inheritance": "npm run compile && scripts/checks/inheritance-ordering.js artifacts/build-info/*",
     "test:pragma": "npm run compile && scripts/checks/pragma-validity.js artifacts/build-info/*",

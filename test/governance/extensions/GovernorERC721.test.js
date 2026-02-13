@@ -4,6 +4,7 @@ const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 
 const { GovernorHelper } = require('../../helpers/governance');
 const { VoteType } = require('../../helpers/enums');
+const { skipIfNotHardhat } = require('../../helpers/network');
 
 const TOKENS = [
   { Token: '$ERC721Votes', mode: 'blocknumber' },
@@ -40,7 +41,9 @@ describe('GovernorERC721', function () {
       ]);
 
       await owner.sendTransaction({ to: mock, value });
-      await Promise.all([NFT0, NFT1, NFT2, NFT3, NFT4].map(tokenId => token.$_mint(owner, tokenId)));
+      for (const tokenId of [NFT0, NFT1, NFT2, NFT3, NFT4]) {
+        await token.$_mint(owner, tokenId);
+      }
 
       const helper = new GovernorHelper(mock, mode);
       await helper.connect(owner).delegate({ token, to: voter1, tokenId: NFT0 });
@@ -92,6 +95,8 @@ describe('GovernorERC721', function () {
       });
 
       it('voting with ERC721 token', async function () {
+        // Skip on REVM: requires mineUpTo/time.increaseTo (Hardhat-only RPC methods)
+        if (skipIfNotHardhat()) this.skip();
         await this.helper.propose();
         await this.helper.waitForSnapshot();
 
